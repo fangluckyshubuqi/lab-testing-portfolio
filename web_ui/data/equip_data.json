@@ -1,0 +1,5 @@
+[
+  {"name": "数据驱动设备A", "book_no": "DD-A", "nums": "1"},
+  {"name": "数据驱动设备B", "book_no": "DD-B", "nums": "2"},
+  {"name": "数据驱动设备C", "book_no": "DD-C", "nums": "3"}
+]

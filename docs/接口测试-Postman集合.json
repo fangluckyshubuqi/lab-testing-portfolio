@@ -1,0 +1,401 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-0000-4000-8000-lab000000001",
+    "name": "实验室管理系统-接口测试",
+    "description": "实验室管理系统核心接口测试集合（11 个请求）。\n\n使用步骤：\n1. 先导入环境文件「接口测试-环境.postman_environment.json」，选中该环境\n2. 启动后端（http://localhost:9090）\n3. 先跑「01-登录鉴权 / 登录成功」，会自动把 token 写入环境变量\n4. 再跑其他请求（自动带上 token）\n5. 可用 Collection Runner 一键跑全部并生成报告\n\n说明：本项目的 token 放在请求头 token 字段（不是 Authorization: Bearer）。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01-登录鉴权",
+      "item": [
+        {
+          "name": "登录成功（自动保存token）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码为200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"业务code为200\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql(\"200\");",
+                  "});",
+                  "",
+                  "pm.test(\"返回了token和用户名\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.data.token).to.be.a(\"string\").and.not.empty;",
+                  "    pm.expect(json.data.username).to.eql(\"admin\");",
+                  "    // 把 token 写入环境变量，后续请求自动使用",
+                  "    pm.environment.set(\"token\", json.data.token);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json;charset=utf-8" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/user/login",
+              "host": ["{{base_url}}"],
+              "path": ["user", "login"]
+            }
+          }
+        },
+        {
+          "name": "登录-密码错误",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"业务code为600（用户名或密码错误）\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql(\"600\");",
+                  "    pm.expect(json.msg).to.include(\"用户名或者密码错误\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json;charset=utf-8" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrong123\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/user/login",
+              "host": ["{{base_url}}"],
+              "path": ["user", "login"]
+            }
+          }
+        },
+        {
+          "name": "登录-用户名为空",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"业务code为400（参数错误）\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql(\"400\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json;charset=utf-8" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"\",\n  \"password\": \"admin\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/user/login",
+              "host": ["{{base_url}}"],
+              "path": ["user", "login"]
+            }
+          }
+        },
+        {
+          "name": "鉴权-无token访问受保护接口",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"未登录返回401\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql(\"401\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/book/page?pageNum=1&pageSize=10",
+              "host": ["{{base_url}}"],
+              "path": ["book", "page"],
+              "query": [
+                { "key": "pageNum", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02-设备管理",
+      "item": [
+        {
+          "name": "设备分页查询",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"业务code为200\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"200\");",
+                  "});",
+                  "pm.test(\"返回list且为数组\", function () {",
+                  "    var data = pm.response.json().data;",
+                  "    pm.expect(data.list).to.be.an(\"array\");",
+                  "    pm.expect(data.total).to.be.a(\"number\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "token", "value": "{{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/book/page?pageNum=1&pageSize=5",
+              "host": ["{{base_url}}"],
+              "path": ["book", "page"],
+              "query": [
+                { "key": "pageNum", "value": "1" },
+                { "key": "pageSize", "value": "5" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "设备列表查询",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"返回数组\", function () {",
+                  "    var data = pm.response.json().data;",
+                  "    pm.expect(data).to.be.an(\"array\");",
+                  "    pm.expect(data.length).to.be.above(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "token", "value": "{{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/book/list",
+              "host": ["{{base_url}}"],
+              "path": ["book", "list"]
+            }
+          }
+        },
+        {
+          "name": "设备分页-按标准码过滤",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"返回结果的标准码都匹配\", function () {",
+                  "    var list = pm.response.json().data.list;",
+                  "    pm.expect(list).to.be.an(\"array\");",
+                  "    list.forEach(function (item) {",
+                  "        pm.expect(item.bookNo).to.include(\"TS30\");",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "token", "value": "{{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/book/page?bookNo=TS30&pageNum=1&pageSize=10",
+              "host": ["{{base_url}}"],
+              "path": ["book", "page"],
+              "query": [
+                { "key": "bookNo", "value": "TS30" },
+                { "key": "pageNum", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03-借还管理",
+      "item": [
+        {
+          "name": "借阅保存",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"新增成功\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"200\");",
+                  "});",
+                  "// 生成唯一用户名，避免重复",
+                  "pm.environment.set(\"flow_user\", \"Postman用户\" + Date.now().toString().slice(-4));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json;charset=utf-8" },
+              { "key": "token", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookName\": \"全站仪TS30\",\n  \"bookNo\": \"TS30-001\",\n  \"userName\": \"Postman测试用户\",\n  \"userPhone\": \"13900000001\",\n  \"score\": 1,\n  \"days\": 7\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/borrow/save",
+              "host": ["{{base_url}}"],
+              "path": ["borrow", "save"]
+            }
+          }
+        },
+        {
+          "name": "借阅记录分页查询",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"返回借阅记录list\", function () {",
+                  "    var data = pm.response.json().data;",
+                  "    pm.expect(data.list).to.be.an(\"array\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "token", "value": "{{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/borrow/page?bookNo=TS30-001&pageNum=1&pageSize=10",
+              "host": ["{{base_url}}"],
+              "path": ["borrow", "page"],
+              "query": [
+                { "key": "bookNo", "value": "TS30-001" },
+                { "key": "pageNum", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "归还保存",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"归还成功\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"200\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json;charset=utf-8" },
+              { "key": "token", "value": "{{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookName\": \"全站仪TS30\",\n  \"bookNo\": \"TS30-001\",\n  \"userName\": \"Postman测试用户\",\n  \"userPhone\": \"13900000001\",\n  \"score\": 1,\n  \"days\": 7,\n  \"returnDate\": \"2026-11-30\",\n  \"realDate\": \"2026-11-23\",\n  \"status\": \"已归还\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/borrow/saveRetur",
+              "host": ["{{base_url}}"],
+              "path": ["borrow", "saveRetur"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04-用户管理",
+      "item": [
+        {
+          "name": "用户分页查询",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"返回用户分页数据\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql(\"200\");",
+                  "    pm.expect(json.data.records || json.data.list).to.not.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "token", "value": "{{token}}" }],
+            "url": {
+              "raw": "{{base_url}}/user/page?pageNum=1&pageSize=10",
+              "host": ["{{base_url}}"],
+              "path": ["user", "page"],
+              "query": [
+                { "key": "pageNum", "value": "1" },
+                { "key": "pageSize", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:9090" },
+    { "key": "token", "value": "" }
+  ]
+}

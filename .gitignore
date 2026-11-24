@@ -1,0 +1,33 @@
+# ---------- Python ----------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# ---------- 测试生成物（可重新生成）----------
+allure-results/
+allure-report/
+**/report.html
+**/allure-results/
+performance/reports/
+
+# ---------- 驱动与工具（体积大，按 README 自行下载）----------
+web_ui/drivers/
+tools/
+*.zip
+
+# ---------- 日志 ----------
+*.log
+log/
+
+# ---------- 编辑器 / 系统 ----------
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+~$*
+
+# ---------- 临时中转 ----------
+performance/token.txt

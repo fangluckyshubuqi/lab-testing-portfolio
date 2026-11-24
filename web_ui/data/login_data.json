@@ -1,0 +1,12 @@
+[
+  {
+    "username": "admin",
+    "password": "admin",
+    "desc": "正确账号密码"
+  },
+  {
+    "username": "admin",
+    "password": "wrong123",
+    "desc": "密码错误"
+  }
+]
