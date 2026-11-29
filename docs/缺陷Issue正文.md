@@ -1,6 +1,6 @@
 # 缺陷 Issue 正文（用于 Gitee 缺陷跟踪）
 
-> 用途：把 `缺陷清单.xlsx` 中的 6 条缺陷录入 Gitee Issue，形成可追溯的缺陷生命周期。
+> 用途：把 `缺陷清单.xlsx` 中的 10 条缺陷录入 Gitee Issue，形成可追溯的缺陷生命周期。
 > 使用方法：在仓库 → Issues → 新建 Issue，标题与正文分别复制下方内容，标签按「建议标签」勾选。
 >
 > 统一环境（每条 Issue 正文中已包含，无需重复说明）：
@@ -311,9 +311,237 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
 
 ---
 
+## BUG-007
+
+**标题**：`[P1][设备管理] 数量校验被 parseInt 吞掉，1.5 可入库、非数字提交后界面无任何提示`
+
+**建议标签**：`P1` `功能缺陷` `易用性缺陷`
+
+**正文**：
+
+```markdown
+### 环境
+Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
+
+### 前置条件
+1. 管理员 admin 已登录
+2. 已进入「设备管理 → 设备添加」页面
+
+### 复现步骤
+场景一：小数
+1. 名称填「测试小数」，标准码填「FLOAT-001」，可用数量填 1
+2. 数量填 `1.5`
+3. 点击【提交】→ 提示「新增成功」
+4. 回设备列表查看数量
+
+场景二：非数字
+1. 数量填 `abc`
+2. 点击【提交】
+3. 观察页面反馈
+
+### 测试数据
+场景一：数量=1.5；场景二：数量=abc
+
+### 预期结果
+数量必须为整数。`1.5` 应提示「请输入整数」并阻止提交；`abc` 应给出明确错误提示
+
+### 实际结果
+- 场景一：提交成功，入库后数量被截断为 `1`，数据静默失真
+- 场景二：提交后界面无任何提示，按钮点了像没反应；按 F12 可见请求返回 400，响应被 console.log 吞掉
+
+### 影响
+1. 用户以为填了 1.5，实际入库 1，台账数据与实际不符
+2. 校验失败时用户得不到任何反馈，会反复点击提交，产生重复操作
+
+### 根因分析
+1. `EquipAdd.vue:76-82` 的 `checkNums` 先把入参 parseInt 再比较：
+   - `parseInt('1.5')` → `1`，`1 < 0` 与 `1 >= 1000` 均为 false，校验通过
+   - `parseInt('abc')` → `NaN`，`NaN < 0` 与 `NaN >= 1000` 均为 false，校验同样通过（NaN 参与比较恒为 false）
+2. 同一函数在 `callback(new Error(...))` 之后又无条件执行了一次 `callback()`，属于二次回调，逻辑不严谨
+3. `request.js:48-51` 对非 2xx 响应仅执行 `console.log('err' + error)` 并 reject
+4. `EquipAdd.vue:113-127` 的 `save()` 只有 `.then()`，没有 `.catch()`，reject 后界面无提示
+
+### 修复建议
+1. 前端改用 `Number.isInteger(Number(value))` 判断，拒绝小数与非数字；`callback` 分支加 `return`，避免二次回调
+2. `request.js` 的 error 分支统一弹出 `this.$message.error('请求失败：' + ...)`
+3. `save()` 补 `.catch()`，保证任何失败路径都有用户可见反馈
+4. 与服务端校验（BUG-008）同批修复，前端仅作体验优化，不作为唯一防线
+
+### 附件
+设备列表中「数量=1」的记录截图 + F12 Network 中 400 响应截图
+```
+
+---
+
+## BUG-008
+
+**标题**：`[P1][设备管理] /book/save 接口无任何服务端校验，绕过前端即可写入非法数据`
+
+**建议标签**：`P1` `功能缺陷`
+
+**正文**：
+
+```markdown
+### 环境
+Windows 11 / 后端 localhost:9090 / MySQL 8.0（库名 lab）
+
+### 前置条件
+1. 已获取管理员 token（POST /user/login，admin/admin）
+2. 使用 Postman 或 curl 直接调用接口
+
+### 复现步骤
+1. POST /book/save，Body 中 nums 传 `0`
+2. POST /book/save，Body 中 nums 传 `1.5`
+3. POST /book/save，Body 中 nums 传 `"abc"`
+4. 分别查询 book 表核对结果
+
+### 测试数据
+{"name":"绕过校验A","bookNo":"BYPASS-001","nums":0,"score":1}
+{"name":"绕过校验B","bookNo":"BYPASS-002","nums":1.5,"score":1}
+{"name":"绕过校验C","bookNo":"BYPASS-003","nums":"abc","score":1}
+
+### 预期结果
+服务端应校验数量为正整数、可用数量不大于总数，非法数据一律拒绝并返回明确错误码
+
+### 实际结果
+- nums=0：入库成功
+- nums=1.5：入库成功，被 MySQL 截断为 1
+- nums=abc：返回 400，但错误信息为数据库类型转换异常，非业务提示
+
+### 影响
+前端的所有数量限制（0、负数、1000 上限、可用数≤总数）都只是「界面约束」，任何绕过前端的调用（Postman、脚本、恶意请求）都能写入非法数据，台账数据不可信
+
+### 根因分析
+- `BookController.save` 方法体只有一行 `bookService.save(obj)`，无 `@Valid`、无参数校验
+- `Book` 实体字段无 `@NotNull` / `@Min` / `@Max` 等校验注解
+- `BookService.save` 的 `try-catch` 把数据库异常统一转成「数据插入错误」，掩盖了真实原因
+
+### 修复建议
+1. 在 `Book` 实体或专用 DTO 上加 `@NotNull`、`@Min(1)`、`@Max(999)`、`@Digits(integer=3,fraction=0)`
+2. Controller 参数改为 `@Valid @RequestBody Book obj`，并开启 `@Validated`
+3. Service 层补业务校验：`score <= nums`
+4. 统一异常处理补 `MethodArgumentNotValidException` 分支，返回字段级错误信息
+
+### 附件
+Postman 三次请求的响应截图 + book 表查询结果截图
+```
+
+---
+
+## BUG-009
+
+**标题**：`[P2][设备分类] 分类名称可重复、超长触发 HTTP 500，且界面无任何提示`
+
+**建议标签**：`P2` `功能缺陷` `易用性缺陷`
+
+**正文**：
+
+```markdown
+### 环境
+Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / MySQL 8.0（库名 lab）
+
+### 前置条件
+1. 管理员 admin 已登录
+2. 已进入「设备分类 → 新增分类」页面
+3. 库中已存在一级分类「全站仪」（id=1，2022-10-26）
+
+### 复现步骤
+场景一：重名
+1. 名称填「全站仪」，备注填「无」→ 点击【提交】→ 提示新增成功
+2. 回分类列表查看
+
+场景二：超长
+1. 名称填 501 个字符（或备注填 501 个字符）
+2. 点击【提交】
+3. 观察页面反馈
+
+### 测试数据
+场景一：name=全站仪，remark=无
+场景二：name=`A`×501 / remark=`B`×501
+
+### 预期结果
+1. 分类名称应唯一，重复时提示「分类名称已存在」
+2. 名称与备注长度应与字段上限一致（varchar(255)），超长时提示「最多 255 个字符」，不落库
+
+### 实际结果
+- 场景一：提交成功，列表同时出现两条「全站仪」（id=1 与 id=16），分类选择器里出现两个同名选项
+- 场景二：接口返回 HTTP 500 Internal Server Error，响应体为 Spring 默认错误结构（含 timestamp/status/error/path），非项目统一 Result 格式；界面上点击提交后**无任何提示**，表单内容也不清空
+- 边界实测：名称 255 字符提交成功，256 字符即返回 500，与 `varchar(255)` 完全吻合
+
+### 影响
+1. 同名分类并存，设备归属无法区分，分类树与统计报表口径混乱
+2. 超长输入直接暴露服务器内部错误，且前端静默，用户无从判断是网络问题还是数据问题，只能反复重试
+
+### 根因分析
+1. `category` 表 `name` 字段无唯一索引（仅有主键），`CategoryController.save` 亦无重名校验
+2. `CategoryController.save` 只有一行 `categoryService.save(obj)`，无 `@Valid`、无长度校验
+3. `category.name` / `remark` 均为 `varchar(255)`，MySQL 8.0 默认严格模式下超长抛 `Data too long for column`，`CategoryService` 未捕获，异常直接冒泡到 Spring 默认错误处理
+4. `GlobalExceptionHandler` 只注册了 `ServiceException` 处理器，通用 `Exception` 处理器整段被注释（文件第 30-42 行），因此这类异常无兜底
+5. `CategoryAdd.vue:38-45` 的 `save()` 无 `.catch()`，`request.js` 对非 2xx 仅 console.log，导致界面静默
+
+### 修复建议
+1. `category.name` 建唯一索引（或按 pid + name 建联合唯一索引），Service 层先查重再提示
+2. 前端 `rules` 补 `max: 255`；后端用 `@Size(max=255)` 兜底
+3. 打开 `GlobalExceptionHandler` 中注释掉的 `Exception` 分支，统一返回 Result 格式，避免 500 裸奔
+4. 前端提交失败必须给提示，不能静默
+
+### 附件
+分类列表出现两条「全站仪」的截图 + 501 字符提交时 F12 Network 中 500 响应截图
+```
+
+---
+
+## BUG-010
+
+**标题**：`[P3][设备管理] 标准码重复时提示「数据插入错误」，无法指导用户修正`
+
+**建议标签**：`P3` `易用性缺陷`
+
+**正文**：
+
+```markdown
+### 环境
+Windows 11 / 后端 localhost:9090 / 前端 localhost:8080
+
+### 前置条件
+1. 管理员 admin 已登录
+2. 库中已存在标准码 `TS30-001`
+
+### 复现步骤
+1. 进入「设备管理 → 设备添加」
+2. 名称填「重复标准版码」，标准码填 `TS30-001`，数量填 2，可用数量填 2
+3. 点击【提交】
+4. 观察右上角提示
+
+### 测试数据
+名称=重复标准版码；标准码=TS30-001；数量=2；可用数量=2
+
+### 预期结果
+提示「标准码 TS30-001 已存在，请更换」，并定位到标准码输入框
+
+### 实际结果
+数据被正确拦截未写入（book 表未新增记录），但右上角仅提示「数据插入错误」，用户无法判断是标准码冲突、字段超长还是数据库故障
+
+### 影响
+数据安全性没问题，但错误信息无指向性，用户会反复换名字重试，最终放弃或误判为系统故障
+
+### 根因分析
+`BookService.save` 的异常处理把范围放大到了 `catch (Exception e)`，任何插入失败都统一抛出 `ServiceException("数据插入错误")`，把 `Duplicate entry 'TS30-001' for key 'book_no_index'` 这条关键信息丢弃了
+
+### 修复建议
+1. 插入前先按 book_no 查一次，命中则抛「标准码已存在」
+2. 或在 catch 中区分 `DuplicateKeyException` 单独提示，其余异常才走「数据插入错误」
+3. 前端提示带上字段名，便于用户直接定位
+
+### 附件
+提交后右上角「数据插入错误」toast 截图
+```
+
+---
+
 ## 录入后的检查清单
 
-- [ ] 6 条 Issue 全部创建，标题带 `[P1]`/`[P2]` 前缀，标签已打
+- [ ] 10 条 Issue 全部创建，标题带 `[P1]`/`[P2]`/`[P3]` 前缀，标签已打
 - [ ] BUG-005、BUG-006 在 `缺陷清单.xlsx`「备注」列补上 Issue 链接
 - [ ] README「测试工作内容」一节增加一句：缺陷已迁入 Gitee Issue 跟踪，可查看生命周期状态
 - [ ] 面试前把 2~3 条 Issue 的链接记住，能当场打开演示
