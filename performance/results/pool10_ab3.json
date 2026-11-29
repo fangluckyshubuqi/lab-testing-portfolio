@@ -1,0 +1,47 @@
+{
+  "label": "pool10_ab3",
+  "loops": 30,
+  "client": "python-urllib",
+  "keepalive": false,
+  "rows": [
+    {
+      "threads": 10,
+      "loops": 30,
+      "requests": 300,
+      "failed": 0,
+      "wall_s": 0.71,
+      "tps": 423.9,
+      "avg_ms": 20.9,
+      "median_ms": 17.3,
+      "p90_ms": 34.8,
+      "p95_ms": 38.9,
+      "max_ms": 50.7
+    },
+    {
+      "threads": 50,
+      "loops": 30,
+      "requests": 1500,
+      "failed": 0,
+      "wall_s": 2.36,
+      "tps": 634.8,
+      "avg_ms": 75.5,
+      "median_ms": 67.1,
+      "p90_ms": 117.6,
+      "p95_ms": 132.2,
+      "max_ms": 176.4
+    },
+    {
+      "threads": 100,
+      "loops": 30,
+      "requests": 3000,
+      "failed": 0,
+      "wall_s": 3.96,
+      "tps": 758.3,
+      "avg_ms": 127.5,
+      "median_ms": 116.7,
+      "p90_ms": 197.1,
+      "p95_ms": 221.4,
+      "max_ms": 338.1
+    }
+  ]
+}

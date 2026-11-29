@@ -10,7 +10,7 @@
 | 功能测试点（XMind） | 4 大业务流 + 9 模块 | ✅ 已完成 |
 | 功能测试用例 | **129 条**（9 模块，8 要素 + 实际结果列） | ✅ 已设计，核心 40+ 条已执行 |
 | 缺陷 | **6 个**（严重 3 / 一般 2 / 轻微 1） | ✅ 已记录 |
-| 接口自动化 | **31 条**（含 6 条参数化 + 1 条业务链） | ✅ 全部通过（2.3 秒） |
+| 接口自动化 | **31 条**（含 6 条参数化 + 1 条业务链） | ✅ 全部通过（1.8 秒） |
 | UI 自动化 | **33 条** | ✅ 28 通过 + 5 缺陷自动复现（64 秒） |
 | 性能测试 | **2 接口 × 3 档并发 = 6 组压测** | ✅ 已完成，0 错误 |
 | 测试报告 | 功能/接口/UI/性能 各 1 份 | ✅ 已完成 |
@@ -57,21 +57,24 @@ SoftwareTesting-Portfolio/
 │   ├── 04-性能测试方案.md
 │   ├── 05-缺陷报告模板.md
 │   ├── 实验室管理系统-测试点设计（已标注）.xmind
-│   ├── 测试用例-登录模块-完整.md / .xlsx               # 36 条
-│   ├── 测试用例-其他模块-完整.md                       # 93 条
+│   ├── 测试用例-功能-129条-20251123.xlsx               # 129 条全量（9 模块，含实际结果列）
 │   ├── 接口测试-Postman集合.json / 环境.json / 使用说明.md
 │   ├── 接口测试用例表-10要素.xlsx                      # 14 条
-│   ├── archive/                                        # 过程稿（早期版本）
-│   ├── 缺陷清单.xlsx                                     # 5 条缺陷
+│   ├── archive/                                        # 过程稿（早期版本，含已废弃用例表）
+│   ├── 缺陷清单.xlsx                                     # 6 条缺陷
+│   ├── 缺陷Issue正文.md                                  # 6 条缺陷的 Gitee Issue 录入正文
+│   ├── 性能测试报告.md                                   # 性能压测结果与瓶颈分析
 │   └── 测试报告-实验室管理系统.md                        # 汇总报告
 ├── automation/                        # 接口自动化（31 条）
 │   ├── config.py  api_client.py  conftest.py  pytest.ini
 │   ├── test_auth.py  test_user_crud.py  test_equip_borrow.py    # 24 条单接口
 │   ├── test_login_param.py + data/login_cases.json              # 6 条参数化
 │   └── test_business_flow.py                                    # 1 条业务场景链
-├── performance/                       # 性能测试（JMeter）
-│   ├── login.jmx  bookpage.jmx        # 压测计划（参数化 threads/loops/ramp）
-│   ├── results/*.jtl                  # 6 组原始采样数据
+├── performance/                       # 性能测试
+│   ├── login.jmx  bookpage.jmx        # JMeter 压测计划（参数化 threads/loops/ramp）
+│   ├── bench.py                       # 轻量压测脚本（连接池 A/B 对照，支持 --keepalive）
+│   ├── results/*.jtl                  # 6 组 JMeter 原始采样
+│   ├── results/pool*_ab*.json         # 连接池 10/50 对照数据（各 3 轮 / 2 轮）
 │   └── reports/*/index.html           # 6 份 JMeter HTML 报告
 └── web_ui/                            # UI 自动化（33 条）
     ├── base/base_page.py
@@ -104,22 +107,34 @@ cd ../Laboratory-management-system-master/jhlab && npm install && npm run serve
 
 ```bash
 cd automation
-..\.venv\Scripts\python.exe -m pytest -v
-# 预期：24 passed
+
+# 首次运行：建虚拟环境并装依赖
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+
+# 执行全部用例
+.venv\Scripts\python.exe -m pytest -v
+# 预期：31 passed（24 单接口 + 6 参数化 + 1 业务链）
 ```
 
 ### 3. UI 自动化
 
 ```bash
 cd web_ui
-..\.venv\Scripts\python.exe -m pytest -v
+
+# 首次运行：建虚拟环境并装依赖
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+
+# 执行全部用例
+.venv\Scripts\python.exe -m pytest -v
 # 预期：28 passed, 5 xfailed
 
 # 冒烟（只跑核心）
-..\.venv\Scripts\python.exe -m pytest -m critical -v
+.venv\Scripts\python.exe -m pytest -m critical -v
 
 # 无头模式（PowerShell）
-$env:HEADLESS="1"; ..\.venv\Scripts\python.exe -m pytest -q
+$env:HEADLESS="1"; .venv\Scripts\python.exe -m pytest -q
 ```
 
 > UI 自动化详细说明见 `web_ui/README.md`（含 PO 分层、跳过图形验证码方案、运行方式）。
@@ -132,7 +147,7 @@ $env:HEADLESS="1"; ..\.venv\Scripts\python.exe -m pytest -q
 
 3. **xfail 固化缺陷**：把 5 个已知 bug 写成"正确预期"的用例并标 `xfail(strict=True)`。缺陷存在则 xfailed（持续复现），修复后变 XPASS 报错提醒回归。
 
-4. **分层设计**：接口层用 requests 快速验证业务；UI 层用 PO 模式覆盖页面交互；两层互补，接口跑 1.6 秒做回归，UI 跑 64 秒做端到端。
+4. **分层设计**：接口层用 requests 快速验证业务；UI 层用 PO 模式覆盖页面交互；两层互补，接口跑 1.8 秒做回归，UI 跑 64 秒做端到端。
 
 5. **数据一致性验证**：借阅/归还不仅看页面提示，还通过设备列表可用数量、数据库记录交叉校验。
 
@@ -144,7 +159,8 @@ $env:HEADLESS="1"; ..\.venv\Scripts\python.exe -m pytest -q
 > - UI 自动化：Selenium + PO 模式 + Allure，覆盖 9 个页面 33 条用例，含数据驱动、借阅/归还业务端到端、失败自动截图与日志
 > - 发现并记录 6 个缺陷，其中 3 个严重（可用数量大于总量仍可入库；借阅不扣库存可无限超借；邮箱登录通道完全不可用）；均通过阅读后端源码定位根因
 > - 用 xfail 固化已知缺陷，实现缺陷的自动化持续复现与修复回归提醒
-> - 性能测试：用 JMeter 对登录、设备分页接口做 10/50/100 三档梯度并发压测，6 组共 1 万+ 请求，定位到分页接口在 50 并发时响应时间劣化 21 倍，判断为数据库连接池瓶颈
+> - 性能测试：对登录、设备分页接口做 10/50/100 三档梯度并发压测，6 组共 1.17 万请求，0 错误
+> - 性能调优验证：发现 JMeter 同机压测自身成为瓶颈（同配置三次结果差 40 倍），改用轻量客户端做连接池 10→50 的 A/B 对照，各 2~3 轮重复：50 并发延迟 -27%、吞吐 +36%，100 并发延迟 -29%、吞吐 +29%，据此把原「21 倍劣化=连接池不足」修正为「3.6 倍，连接池加剧排队但非断崖根因」
 
 ## 九、诚信声明
 
@@ -153,12 +169,13 @@ $env:HEADLESS="1"; ..\.venv\Scripts\python.exe -m pytest -q
 - 接口/UI 自动化的通过数、耗时来自真实运行
 - 6 个缺陷均由真实环境复现，根因通过阅读源码确认
 - 性能测试数据来自 JMeter 实际压测（6 组，原始结果在 `performance/results/`）；因压测端与服务端同机，**只写趋势不写绝对 QPS**
+- 连接池调优对照由 `performance/bench.py` 实测，数据在 `performance/results/pool*_ab*.json`；其中 1 轮因外部干扰出现异常值（50 并发 971.9ms），已保留未删除，并在报告 5.6 节说明
 
 面试官很可能追问细节，真实做过才经得起问。
 
 ## 十、后续可扩展
 
-- 性能优化验证：调大连接池后复测，对比分页接口响应时间变化
-- 缺陷管理平台化：迁入禅道，走完整缺陷生命周期
+- 独立压测机复测：本机存在间歇性外部干扰，长连接超过约 25 并发出现未定位的断崖（见性能报告 5.6）
+- 缺陷生命周期落地：6 条缺陷正文已备好（`docs/缺陷Issue正文.md`），待提交到 Gitee Issue 走 Open → 待修复 → 待回归 → Closed
 - 视觉回归：截图像素对比
 - CI 集成：GitHub Actions（需先解决云端环境依赖，成本较高，暂不实施）

@@ -1,0 +1,112 @@
+{
+  "label": "pool50_ka_scan",
+  "loops": 20,
+  "client": "python-http.client",
+  "keepalive": true,
+  "rows": [
+    {
+      "threads": 5,
+      "loops": 20,
+      "requests": 100,
+      "failed": 0,
+      "wall_s": 0.26,
+      "tps": 386.0,
+      "avg_ms": 12.2,
+      "median_ms": 10.6,
+      "p90_ms": 15.1,
+      "p95_ms": 18.9,
+      "max_ms": 45.7
+    },
+    {
+      "threads": 10,
+      "loops": 20,
+      "requests": 200,
+      "failed": 0,
+      "wall_s": 0.37,
+      "tps": 535.6,
+      "avg_ms": 18.1,
+      "median_ms": 16.6,
+      "p90_ms": 23.4,
+      "p95_ms": 37.6,
+      "max_ms": 54.5
+    },
+    {
+      "threads": 15,
+      "loops": 20,
+      "requests": 300,
+      "failed": 0,
+      "wall_s": 0.52,
+      "tps": 573.4,
+      "avg_ms": 24.9,
+      "median_ms": 23.9,
+      "p90_ms": 31.1,
+      "p95_ms": 36.4,
+      "max_ms": 66.4
+    },
+    {
+      "threads": 20,
+      "loops": 20,
+      "requests": 400,
+      "failed": 0,
+      "wall_s": 0.68,
+      "tps": 587.4,
+      "avg_ms": 32.6,
+      "median_ms": 32.4,
+      "p90_ms": 41.4,
+      "p95_ms": 46.7,
+      "max_ms": 64.1
+    },
+    {
+      "threads": 25,
+      "loops": 20,
+      "requests": 500,
+      "failed": 0,
+      "wall_s": 9.32,
+      "tps": 53.7,
+      "avg_ms": 461.6,
+      "median_ms": 481.2,
+      "p90_ms": 556.7,
+      "p95_ms": 581.8,
+      "max_ms": 671.6
+    },
+    {
+      "threads": 30,
+      "loops": 20,
+      "requests": 600,
+      "failed": 0,
+      "wall_s": 13.33,
+      "tps": 45.0,
+      "avg_ms": 656.7,
+      "median_ms": 679.5,
+      "p90_ms": 777.1,
+      "p95_ms": 846.5,
+      "max_ms": 985.5
+    },
+    {
+      "threads": 40,
+      "loops": 20,
+      "requests": 800,
+      "failed": 0,
+      "wall_s": 25.25,
+      "tps": 31.7,
+      "avg_ms": 1249.4,
+      "median_ms": 1316.7,
+      "p90_ms": 1452.6,
+      "p95_ms": 1497.8,
+      "max_ms": 1822.2
+    },
+    {
+      "threads": 50,
+      "loops": 20,
+      "requests": 1000,
+      "failed": 0,
+      "wall_s": 41.96,
+      "tps": 23.8,
+      "avg_ms": 2072.9,
+      "median_ms": 2186.4,
+      "p90_ms": 2379.5,
+      "p95_ms": 2466.1,
+      "max_ms": 3286.4
+    }
+  ]
+}

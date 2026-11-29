@@ -1,0 +1,46 @@
+{
+  "label": "pool50_ab",
+  "loops": 30,
+  "client": "python-urllib",
+  "rows": [
+    {
+      "threads": 10,
+      "loops": 30,
+      "requests": 300,
+      "failed": 0,
+      "wall_s": 0.67,
+      "tps": 448.7,
+      "avg_ms": 20.0,
+      "median_ms": 22.9,
+      "p90_ms": 32.0,
+      "p95_ms": 33.2,
+      "max_ms": 37.3
+    },
+    {
+      "threads": 50,
+      "loops": 30,
+      "requests": 1500,
+      "failed": 0,
+      "wall_s": 1.7,
+      "tps": 883.2,
+      "avg_ms": 54.6,
+      "median_ms": 54.2,
+      "p90_ms": 72.0,
+      "p95_ms": 77.4,
+      "max_ms": 98.8
+    },
+    {
+      "threads": 100,
+      "loops": 30,
+      "requests": 3000,
+      "failed": 0,
+      "wall_s": 3.29,
+      "tps": 912.9,
+      "avg_ms": 100.9,
+      "median_ms": 99.1,
+      "p90_ms": 159.2,
+      "p95_ms": 169.5,
+      "max_ms": 209.6
+    }
+  ]
+}
