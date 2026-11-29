@@ -18,15 +18,11 @@
 | 无头运行 | 环境变量切换，适合 CI |
 | 冒烟执行 | `-m critical` 只跑核心用例 |
 
-## 二、目录结构（与课堂版 pythonProject8 对应）
+## 二、目录结构
 
-| 课堂版 | 本项目 |
-|--------|--------|
-| `base/base.py` | `base/base_page.py` |
-| `page/page_xxx.py` | `pages/xxx_page.py` |
-| `script/test_xx.py` | `testcases/test_xx.py` |
-| `tools.py` | `tools.py`（GetLog / read_json） |
-| `config.py` / `conftest.py` / `pytest.ini` / `cmd_allure.py` | 同名或 `run_allure.py` |
+分层约定：`base/` 放基类与公共方法，`pages/` 放页面对象（只写定位与操作，每个页面一个类），
+`testcases/` 放用例（只写断言与流程，不出现定位器），`data/` 放数据文件，
+`config.py` 放环境配置，`conftest.py` 放 fixture，`run_allure.py` 负责生成报告。
 
 ```
 web_ui/

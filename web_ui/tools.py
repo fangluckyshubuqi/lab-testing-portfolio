@@ -1,5 +1,9 @@
 # -*- coding: utf-8 -*-
-"""工具模块：日志、数据驱动（对齐课堂版 tools.py 的 GetLog / read_json）。"""
+"""工具模块：日志与数据驱动。
+
+GetLog(name) 返回按天切分、同时输出到控制台与 log/web.log 的 logger；
+read_json(path) 读取 json 数据文件，供 testcases 做数据驱动。
+"""
 import json
 import logging
 import os
