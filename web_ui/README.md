@@ -119,7 +119,7 @@ def test_bug001_zero_quantity_should_be_rejected(self, logged_in_driver):
 - 缺陷存在 → 断言失败 → 标记为 **xfailed**（预期失败，不算坏）
 - 缺陷被修复 → 用例通过 → 变成 **XPASS(strict)** 报错 → 提醒你"该去掉 xfail 标记了"
 
-**这就是自动化"发现并跟踪" bug 的正确姿势**，面试很好讲。
+**这就是自动化"发现并跟踪" bug 的做法**：缺陷存在时用例稳定失败、可追踪；修复后 XPASS 会主动提醒去掉标记。
 
 ### 3. 缺陷生命周期（人的流程）
 
@@ -131,7 +131,7 @@ def test_bug001_zero_quantity_should_be_rejected(self, logged_in_driver):
 
 严重程度参考：致命（系统崩溃/数据丢失）、严重（主流程不可用/数据错误）、一般（功能异常有替代）、轻微（文案/样式）。
 
-## 六、关键设计（面试可讲）
+## 六、关键设计
 
 1. **跳过登录页**：登录页是前端 4 位图形验证码，用接口登录拿 token 写 localStorage 绕过。UI 自动化专注业务页面，登录态用接口预置。
 2. **PO 模式**：BasePage 放公共操作，每页一个 Page 类，用例只调方法。

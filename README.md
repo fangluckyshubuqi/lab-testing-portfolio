@@ -138,7 +138,7 @@ $env:HEADLESS="1"; .venv\Scripts\python.exe -m pytest -q
 
 > UI 自动化详细说明见 `web_ui/README.md`（含 PO 分层、跳过图形验证码方案、运行方式）。
 
-## 七、关键亮点（面试可讲）
+## 七、关键设计
 
 1. **验证码处理**：登录页是前端 4 位图形验证码（前端生成+比对），UI 自动化用"接口登录拿 token → 写入 localStorage → 进首页"绕过。这是企业标准做法：UI 自动化专注业务页面，登录态用接口预置。
 
@@ -170,7 +170,7 @@ $env:HEADLESS="1"; .venv\Scripts\python.exe -m pytest -q
 - 性能测试数据来自 JMeter 实际压测（6 组，原始结果在 `performance/results/`）；因压测端与服务端同机，**只写趋势不写绝对 QPS**
 - 连接池调优对照由 `performance/bench.py` 实测，数据在 `performance/results/pool*_ab*.json`；其中 1 轮因外部干扰出现异常值（50 并发 971.9ms），已保留未删除，并在报告 5.6 节说明
 
-面试官很可能追问细节，真实做过才经得起问。
+以上数据均可在 `performance/results/`、`docs/` 中逐项复核。
 
 ## 十、后续可扩展
 
