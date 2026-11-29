@@ -1,6 +1,6 @@
 # 缺陷 Issue 正文（用于 Gitee 缺陷跟踪）
 
-> 用途：把 `缺陷清单.xlsx` 中的 10 条缺陷录入 Gitee Issue，形成可追溯的缺陷生命周期。
+> 用途：把 `缺陷清单.xlsx` 中的 12 条缺陷录入 Gitee Issue，形成可追溯的缺陷生命周期。
 > 使用方法：在仓库 → Issues → 新建 Issue，标题与正文分别复制下方内容，标签按「建议标签」勾选。
 >
 > 统一环境（每条 Issue 正文中已包含，无需重复说明）：
@@ -156,7 +156,11 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
 2. 前端展示图片时裂图，页面体验受损
 
 ### 根因分析
-后端 `FileController.upload` 只取文件扩展名直接存储，未做 MIME / 扩展名白名单校验
+后端 `FileController.upload` 只取 `FileUtil.extName(originalFilename)` 直接存储，未做 MIME / 扩展名白名单校验。
+
+补充复测（本轮的加重证据）：
+1. 把 `test.txt` 改名为 `test.png` 后再上传，同样成功 —— 证明服务端**既没有校验扩展名与文件头是否匹配，也没有校验 MIME**，属于"完全没有类型校验"，而不是"只认后缀"
+2. 该接口不带 token 直接 `POST /file/upload` 同样返回 200 并落盘（未登录可写），匿名用户即可向服务器磁盘写入任意文件
 
 ### 修复建议
 1. 后端按后缀白名单校验（jpg/jpeg/png/gif），并校验 `Content-Type`
@@ -539,9 +543,123 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080
 
 ---
 
+## BUG-011
+
+**标题**：`[P1][设备管理] 图片上传地址硬编码为外部服务器，本机部署后上传必然失败，列表图片全部「加载失败」`
+
+**建议标签**：`P1` `功能缺陷` `配置缺陷`
+
+**正文**：
+
+```markdown
+### 环境
+Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
+
+### 前置条件
+1. 管理员 admin 已登录
+2. 任意设备列表页（已有 3 台设备带图片字段）
+
+### 复现步骤
+1. 打开「设备管理 → 设备列表」→ 观察「设备图片」列 → 全部显示「加载失败」
+2. 进入「设备添加」，填写必填项后点【点击上传】，选一张本地图片
+3. 缩略图区域显示为破图 + 文件名
+4. 点【提交】→ 提示「新增成功」
+5. 查库：`select cover from book order by id desc limit 1` → 结果为空字符串
+
+### 测试数据
+上传文件=Mysql安装.png；名称=维尔；标准码=23456；数量=1
+
+### 预期结果
+上传成功后返回本机可访问的 URL，写入 `book.cover`，列表「设备图片」列显示缩略图，点击可预览
+
+### 实际结果
+1. 上传后 `sys_file` 表无新增记录、`lab-files` 目录无新增文件 —— 请求根本没有到达本机后端
+2. `book.cover` 为空，设备仍以「新增成功」入库
+3. 列表图片列全部「加载失败」；新上传的设备也没有图
+
+### 影响
+1. 本机部署后图片上传功能**整体不可用**，且失败没有任何提示，用户会以为是自己没选对文件
+2. 所有设备、物品、公告的图片均无法展示，系统看起来「坏了一半」
+3. 若原作者的服务器仍在运行，生产数据会被写到**第三方服务器**上，属于数据外流风险
+
+### 根因分析
+1. 上传地址被写死成原作者的公网服务器 `http://47.103.201.137:9090/...`，**共 10 个页面中招**：`EquipAdd.vue:54`、`EquipEdit.vue:54`、`Goods.vue:82`、`Equip.vue:24`、`Article.vue`、`Item.vue`、`Message.vue`、`Notice.vue`、`Package.vue`、`Reserve.vue`。本机部署后该地址不可达，`on-success` 不触发，`form.cover` 始终为空；而设备保存接口不校验 cover 是否为空，于是出现「图没传上、设备照样新增成功」
+2. 对照组：`File.vue:9` 用的是 `'http://' + serverIp + ':9090/file/upload'`，说明项目里本来就有正确的配置方式，其余页面没跟上
+3. `EquipAdd.vue:43-51` 还留着一整段被注释掉的旧写法（`http://localhost:9090/book/file/upload`），说明该配置被反复改动过
+4. 附件下载接口 `FileController.download` 强制设置 `Content-Disposition: attachment` 与 `Content-Type: application/octet-stream`，即使文件存在也不适合作为图片直链
+5. 文件不存在时，`download` 直接 `FileUtil.readBytes(uploadFile)` 抛 `FileNotFoundException`，无兜底 → 返回 **500** 而不是 404
+6. 历史文件被清理后（`lab-files` 目录为空），3 台带 cover 的设备访问图片一律 500，进一步放大了「全都加载失败」的现象
+
+### 修复建议
+1. 上传地址改为配置项（`public/config.js` 的 serverIp），禁止硬编码 IP；清理注释掉的死代码
+2. 设备保存时校验 `cover`，为空则提示「请先上传设备图片」
+3. `download` 改为按文件类型设置 `Content-Type`（png/jpg 直接 `image/png`），并去掉 `attachment`，改用 `inline`
+4. 文件不存在时返回 404 并给出友好提示，不要抛 500
+5. 补一个迁移脚本或占位图，处理已失效的历史 cover
+
+### 附件
+设备列表图片列「加载失败」截图 + 上传后破图缩略图 + `sys_file`/`lab-files` 均无新增的截图
+```
+
+---
+
+## BUG-012
+
+**标题**：`[P2][设备管理] 出厂日期用字符串存储且无格式校验，`2022-13-45` 可原样入库`
+
+**建议标签**：`P2` `功能缺陷`
+
+**正文**：
+
+```markdown
+### 环境
+Windows 11 / 后端 localhost:9090 / MySQL 8.0（库名 lab）
+
+### 前置条件
+1. 已获取管理员 token
+2. 使用 Postman 或 curl 直接调用接口
+
+### 复现步骤
+1. POST /book/save，`publishDate` 传 `"2022-13-45"`
+2. 返回 `{"code":"200"}`，提示成功
+3. 查库 `select publish_date from book where book_no='DATE-001'`
+4. 再传 `"not-a-date"`、`"2022/02/14"` 等非标准格式，观察是否同样入库
+
+### 测试数据
+{"name":"日期校验测试","bookNo":"DATE-001","nums":1,"score":1,"publishDate":"2022-13-45"}
+
+### 预期结果
+出厂日期必须是合法的 `yyyy-MM-dd` 日期，`2022-13-45`（13 月 45 日）应被拒绝并提示格式错误
+
+### 实际结果
+提交成功，库中 `publish_date` 字段原样保存为字符串 `2022-13-45`
+
+### 影响
+1. 台账中出现现实中不存在的日期，按日期排序、按月统计、导出报表全部失真
+2. 页面上的日期控件会「自动纠正」非法输入，掩盖了后端不校验的事实，属于**界面看着正常、数据已经脏了**
+3. 后续如果改成真实日期类型或做时间计算，这批脏数据会直接引发转换异常
+
+### 根因分析
+1. `Book.publishDate` 声明为 `String` 而非 `LocalDate`，Jackson 反序列化时不做任何日期解析
+2. 数据库对应列为 `varchar`，MySQL 同样不校验
+3. `BookController.save` 无 `@Valid`、无 `@Pattern`，`BookService.save` 也无业务校验
+4. 前端 `el-date-picker` 的自动纠正只发生在控件层，绕过控件即失效
+
+### 修复建议
+1. 实体字段改为 `LocalDate`，配合 `@JsonFormat(pattern="yyyy-MM-dd")`，让非法日期在反序列化阶段即报错
+2. 或保留 String 但加 `@Pattern(regexp="^\\d{4}-\\d{2}-\\d{2}$")` + 业务层 `LocalDate.parse` 校验
+3. 数据库列改为 `date` 类型
+4. 存量脏数据清理后再加约束，避免迁移失败
+
+### 附件
+Postman 提交 `2022-13-45` 返回 200 的截图 + `select publish_date` 结果截图
+```
+
+---
+
 ## 录入后的检查清单
 
-- [ ] 10 条 Issue 全部创建，标题带 `[P1]`/`[P2]`/`[P3]` 前缀，标签已打
+- [ ] 12 条 Issue 全部创建，标题带 `[P1]`/`[P2]`/`[P3]` 前缀，标签已打
 - [ ] BUG-005、BUG-006 在 `缺陷清单.xlsx`「备注」列补上 Issue 链接
 - [ ] README「测试工作内容」一节增加一句：缺陷已迁入 Gitee Issue 跟踪，可查看生命周期状态
 - [ ] 面试前把 2~3 条 Issue 的链接记住，能当场打开演示
