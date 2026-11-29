@@ -883,9 +883,124 @@ Windows 11 / 后端 localhost:9090 / MySQL 8.0（库名 lab）/ 设备表共 53 
 
 ---
 
+## BUG-017
+
+**标题**：`[P2][登录] 登录接口响应体返回明文密码，前端整包存入 localStorage`
+
+**建议标签**：`P2` `安全缺陷`
+
+**正文**：
+
+```markdown
+### 环境
+Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / MySQL 8.0（库名 lab）
+
+### 前置条件
+系统已部署，存在管理员账号 admin
+
+### 复现步骤
+1. POST /user/login，body `{"username":"admin","password":"admin"}`
+2. 响应 `data` 中直接包含 `"password":"admin"` 与 `"email":"3102528743@qq.com"`
+3. 浏览器正常登录后，F12 → Application → Local Storage → key `user`
+4. 该 key 的值是完整用户 JSON，明文密码与邮箱均在其中
+
+### 测试数据
+用户名 admin / 密码 admin
+
+### 预期结果
+登录响应只返回 `token`、`nickname`、`role`、`menus` 等必要字段，`password` 不出现在任何响应体与前端存储中
+
+### 实际结果
+`password` 明文出现在响应体，并随 `res.data` 整体写入 localStorage；任何能打开 DevTools 的人都能直接读到
+
+### 影响
+1. 共用电脑场景：下一位使用者打开 DevTools 即可拿到上一位的明文密码，而用户常以同一密码注册其他系统，**可横向扩散**
+2. 任何能执行 JS 的途径（浏览器插件、页面内 XSS、恶意扩展）都能一次性读走
+3. `email` 同样泄露，可配合「找回密码」流程进一步利用
+4. **加重项（代码分析结论，未做伪造实测）**：`JwtInterceptor` 以 `Algorithm.HMAC256(user.getPassword())` 作为签名密钥，即密码本身就是密钥。密码一旦泄露，即可离线伪造任意有效 token，无需知道服务端任何配置
+
+### 根因分析
+1. `UserController.login` 结尾为 `return Result.success(dto)`，直接把 `UserDTO` 整个序列化出参
+2. `UserDTO`（13-22 行）包含 `private String password;`，无 `@JsonIgnore`、无 `@JsonProperty(access = WRITE_ONLY)`
+3. `Login.vue:240` `localStorage.setItem("user", JSON.stringify(res.data))` 把整个响应对象落盘，未做字段挑拣
+4. 缺少出参 VO 层，实体/DTO 与接口契约未分离
+
+### 修复建议
+1. 新增 `LoginVO`（token / id / username / nickname / role / menus / avatarUrl），禁止 password 出参
+2. 或在 `UserDTO.password` 上加 `@JsonIgnore`（注意会同时影响入参反序列化，需改用 `@JsonProperty(access = WRITE_ONLY)`）
+3. 前端只存 `token` 与展示用字段，不存整个响应体
+4. JWT 签名密钥改为独立配置项（如 `jwt.secret`），不复用用户密码
+
+### 附件
+- Postman/curl 响应体截图，`password` 字段可见
+- DevTools → Local Storage → user 的截图
+```
+
+---
+
+## BUG-018
+
+**标题**：`[P3][登录] 已登录仍可访问 /login 并重复登录，登出后 token 不失效`
+
+**建议标签**：`P3` `功能缺陷` `安全缺陷`
+
+**正文**：
+
+```markdown
+### 环境
+Windows 11 / 后端 localhost:9090 / 前端 localhost:8080
+
+### 前置条件
+已成功登录并进入 /home
+
+### 复现步骤
+1. 登录成功后停留在首页
+2. 地址栏手动输入 `http://localhost:8080/login` 回车
+3. 页面正常渲染登录表单，未跳转、无「已登录」提示
+4. 再次输入 admin/admin 登录，仍然成功
+5. 连续调用两次 /user/login，对比返回的 token
+6. 点右上角「退出」后，用退出前的 token 直接请求 /book/page
+
+### 测试数据
+用户名 admin / 密码 admin
+
+### 预期结果
+1. 已登录访问 /login 应重定向到首页
+2. 重复登录应明确策略：要么踢掉旧会话，要么签发不同 token
+3. 退出后旧 token 应立即失效
+
+### 实际结果
+1. /login 正常渲染，可重复登录
+2. 两次登录返回的 token **字节级完全相同**
+3. 退出仅清空前端 localStorage，服务端无任何吊销动作，旧 token 在 exp 到期前持续可用（实测同一 token 继续请求 /book/page 返回 code=200）
+
+### 影响
+1. 共享电脑上，前一位用户点「退出」后，残留 token 仍可被继续使用直到过期
+2. 无法实现「退出所有设备」，账号在多地登录无法收敛
+3. 已登录用户可无感重复登录，会话无隔离
+
+### 根因分析
+1. `router/index.js:77-90` 的 `beforeEach` 只做 `setPath` 与「路由未匹配」处理，**没有 token/登录态判断**，因此 /login 不做拦截
+2. `Header.vue:121` 的 `logout()` 只 `commit("logout")`，而 store 中的 mutation 仅 `removeItem("user")`、`removeItem("menus")`、`router.push("/login")` 与 `resetRouter()`，**无后端调用**
+3. `JwtInterceptor` 只做「解码 aud → 查用户 → 验签」，无黑名单、无 `jti`
+4. token payload 仅含 `aud` 与 `exp`，同一秒内两次登录的 exp 相同，签名密钥又是固定的密码，故 token 完全一致
+
+### 修复建议
+1. 路由守卫补：`if (to.path === '/login' && localStorage.getItem('user')) return next('/home')`
+2. 增加 `/user/logout` 接口，配合 Redis 维护 token 黑名单（或改用短 exp + refresh token）
+3. JWT payload 增加随机 `jti`，保证每次登录 token 唯一，便于单点失效
+4. 如需单点登录，登录时记录最新 jti，拦截器校验 jti 是否为当前有效值
+
+### 附件
+- 已登录状态下访问 /login 仍显示登录页的截图
+- 两次登录 token 相同的对比输出
+```
+
+---
+
 ## 录入后的检查清单
 
-- [ ] 16 条 Issue 全部创建，标题带 `[P1]`/`[P2]`/`[P3]` 前缀，标签已打
+- [ ] 18 条 Issue 全部创建，标题带 `[P1]`/`[P2]`/`[P3]` 前缀，标签已打
 - [ ] BUG-005、BUG-006 在 `缺陷清单.xlsx`「备注」列补上 Issue 链接
 - [ ] README「测试工作内容」一节增加一句：缺陷已迁入 Gitee Issue 跟踪，可查看生命周期状态
 - [ ] 面试前把 2~3 条 Issue 的链接记住，能当场打开演示
