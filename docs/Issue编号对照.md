@@ -10,11 +10,11 @@
 | BUG-005 | IKYRZB | [P1][借阅管理] 借阅成功后设备可用数量未扣减，同一设备可无限超借 |
 | BUG-006 | IKYRZC | [P1][登录鉴权] 邮箱验证码登录完全不可用：发码接口被拦截 401，邮件服务认证失败 550 |
 | BUG-007 | IKYRZD | [P1][设备管理] 数量校验被 parseInt 吞掉，1.5 可入库、非数字提交后界面无任何提示 |
-| BUG-008 | 待建 | [P1][设备管理] /book/save 接口无任何服务端校验，绕过前端即可写入非法数据 |
-| BUG-011 | 待建 | [P1][设备管理] 图片上传地址硬编码为外部服务器，本机部署后上传必然失败，列表图片全部「加载失败」 |
-| BUG-001 | 待建 | [P2][设备管理] 数量为 0 的设备可以添加成功，缺少下限校验 |
-| BUG-009 | 待建 | [P2][设备分类] 分类名称可重复、超长触发 HTTP 500，且界面无任何提示 |
-| BUG-012 | 待建 | [P2][设备管理] 出厂日期用字符串存储且无格式校验，`2022-13-45` 可原样入库 |
+| BUG-008 | IKYV3A | [P1][设备管理] /book/save 接口无任何服务端校验，绕过前端即可写入非法数据 |
+| BUG-011 | IKYV3C | [P1][设备管理] 图片上传地址硬编码为外部服务器，本机部署后上传必然失败，列表图片全部「加载失败」 |
+| BUG-001 | IKYV3E | [P2][设备管理] 数量为 0 的设备可以添加成功，缺少下限校验 |
+| BUG-009 | IKYV3F | [P2][设备分类] 分类名称可重复、超长触发 HTTP 500，且界面无任何提示 |
+| BUG-012 | IKYV3G | [P2][设备管理] 出厂日期用字符串存储且无格式校验，`2022-13-45` 可原样入库 |
 | BUG-013 | 待建 | [P2][设备分类] 删除含子分类的父节点不校验、不级联，子分类变成无法管理的孤儿数据 |
 | BUG-015 | 待建 | [P2][设备管理] 删除设备不校验未归还借阅，借阅记录悬空、库存凭空消失 |
 | BUG-017 | 待建 | [P2][登录] 登录接口响应体返回明文密码，前端整包存入 localStorage |
@@ -31,3 +31,8 @@
 - BUG-005 IKYRZB https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYRZB
 - BUG-006 IKYRZC https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYRZC
 - BUG-007 IKYRZD https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYRZD
+- BUG-008 IKYV3A https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3A
+- BUG-011 IKYV3C https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3C
+- BUG-001 IKYV3E https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3E
+- BUG-009 IKYV3F https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3F
+- BUG-012 IKYV3G https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3G
