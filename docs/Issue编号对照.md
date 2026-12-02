@@ -15,11 +15,11 @@
 | BUG-001 | IKYV3E | [P2][设备管理] 数量为 0 的设备可以添加成功，缺少下限校验 |
 | BUG-009 | IKYV3F | [P2][设备分类] 分类名称可重复、超长触发 HTTP 500，且界面无任何提示 |
 | BUG-012 | IKYV3G | [P2][设备管理] 出厂日期用字符串存储且无格式校验，`2022-13-45` 可原样入库 |
-| BUG-013 | 待建 | [P2][设备分类] 删除含子分类的父节点不校验、不级联，子分类变成无法管理的孤儿数据 |
-| BUG-015 | 待建 | [P2][设备管理] 删除设备不校验未归还借阅，借阅记录悬空、库存凭空消失 |
-| BUG-017 | 待建 | [P2][登录] 登录接口响应体返回明文密码，前端整包存入 localStorage |
-| BUG-004 | 待建 | [P3][设备管理] 数量输入非数字时无任何错误提示，用户无法感知失败原因 |
-| BUG-010 | 待建 | [P3][设备管理] 标准码重复时提示「数据插入错误」，无法指导用户修正 |
+| BUG-013 | IKZJJ7 | [P2][设备分类] 删除含子分类的父节点不校验、不级联，子分类变成无法管理的孤儿数据 |
+| BUG-015 | IKZJJ8 | [P2][设备管理] 删除设备不校验未归还借阅，借阅记录悬空、库存凭空消失 |
+| BUG-017 | IKZJJ9 | [P2][登录] 登录接口响应体返回明文密码，前端整包存入 localStorage |
+| BUG-004 | IKZJJA | [P3][设备管理] 数量输入非数字时无任何错误提示，用户无法感知失败原因 |
+| BUG-010 | IKZJJB | [P3][设备管理] 标准码重复时提示「数据插入错误」，无法指导用户修正 |
 | BUG-014 | 待建 | [P3][借阅管理] 已归还的记录仍显示「已过期」「即将到期」红色标签 |
 | BUG-016 | 待建 | [P3][搜索] 搜索框输入 % 或 _ 返回全部记录，LIKE 通配符未转义 |
 | BUG-018 | 待建 | [P3][登录] 已登录仍可访问 /login 并重复登录，登出后 token 不失效 |
@@ -36,3 +36,8 @@
 - BUG-001 IKYV3E https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3E
 - BUG-009 IKYV3F https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3F
 - BUG-012 IKYV3G https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3G
+- BUG-013 IKZJJ7 https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJ7
+- BUG-015 IKZJJ8 https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJ8
+- BUG-017 IKZJJ9 https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJ9
+- BUG-004 IKZJJA https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJA
+- BUG-010 IKZJJB https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJB
