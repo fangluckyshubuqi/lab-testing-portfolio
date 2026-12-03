@@ -62,6 +62,8 @@ SoftwareTesting-Portfolio/
 │   ├── archive/                                        # 过程稿（早期版本，含已废弃用例表）
 │   ├── 缺陷清单.xlsx                                     # 18 条缺陷
 │   ├── 缺陷Issue正文.md                                  # 18 条缺陷的 Gitee Issue 录入正文
+│   ├── Issue编号对照.md                                  # 缺陷编号与 Gitee Issue 对应关系
+│   ├── 缺陷修复记录-BUG-010.md                           # 单条缺陷的修复与回归记录
 │   ├── 性能测试报告.md                                   # 性能压测结果与瓶颈分析
 │   └── 测试报告-实验室管理系统.md                        # 汇总报告
 ├── automation/                        # 接口自动化（31 条）
