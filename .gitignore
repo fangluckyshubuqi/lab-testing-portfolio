@@ -32,3 +32,6 @@ Thumbs.db
 # ---------- 临时中转 ----------
 performance/token.txt
 performance/login.json
+
+# ---------- 表格任务临时素材 ----------
+.sheet-materials/
