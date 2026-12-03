@@ -29,6 +29,8 @@
 
 ## BUG-001
 
+**Issue**：[IKYV3E](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3E)
+
 **标题**：`[P2][设备管理] 数量为 0 的设备可以添加成功，缺少下限校验`
 
 **建议标签**：`P2` `功能缺陷`
@@ -76,6 +78,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
 
 ## BUG-002
 
+**Issue**：[IKYRZ9](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYRZ9)
+
 **标题**：`[P1][设备管理] 可用数量大于总数量时仍可添加成功，数据逻辑矛盾`
 
 **建议标签**：`P1` `功能缺陷`
@@ -121,6 +125,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
 ---
 
 ## BUG-003
+
+**Issue**：[IKYRZA](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYRZA)
 
 **标题**：`[P1][设备管理] 上传 .txt 等非图片文件仍可添加成功，缺少格式白名单`
 
@@ -172,6 +178,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
 
 ## BUG-004
 
+**Issue**：[IKZJJA](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJA)
+
 **标题**：`[P3][设备管理] 数量输入非数字时无任何错误提示，用户无法感知失败原因`
 
 **建议标签**：`P3` `易用性缺陷`
@@ -215,6 +223,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
 ---
 
 ## BUG-005
+
+**Issue**：[IKYRZB](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYRZB)
 
 **标题**：`[P1][借阅管理] 借阅成功后设备可用数量未扣减，同一设备可无限超借`
 
@@ -266,6 +276,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
 
 ## BUG-006
 
+**Issue**：[IKYRZC](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYRZC)
+
 **标题**：`[P1][登录鉴权] 邮箱验证码登录完全不可用：发码接口被拦截 401，邮件服务认证失败 550`
 
 **建议标签**：`P1` `功能缺陷` `配置缺陷`
@@ -316,6 +328,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
 ---
 
 ## BUG-007
+
+**Issue**：[IKYRZD](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYRZD)
 
 **标题**：`[P1][设备管理] 数量校验被 parseInt 吞掉，1.5 可入库、非数字提交后界面无任何提示`
 
@@ -379,6 +393,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
 
 ## BUG-008
 
+**Issue**：[IKYV3A](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3A)
+
 **标题**：`[P1][设备管理] /book/save 接口无任何服务端校验，绕过前端即可写入非法数据`
 
 **建议标签**：`P1` `功能缺陷`
@@ -433,6 +449,8 @@ Postman 三次请求的响应截图 + book 表查询结果截图
 ---
 
 ## BUG-009
+
+**Issue**：[IKYV3F](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3F)
 
 **标题**：`[P2][设备分类] 分类名称可重复、超长触发 HTTP 500，且界面无任何提示`
 
@@ -497,6 +515,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / MySQL 8.0（库名 
 
 ## BUG-010
 
+**Issue**：[IKZJJB](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJB)
+
 **标题**：`[P3][设备管理] 标准码重复时提示「数据插入错误」，无法指导用户修正`
 
 **建议标签**：`P3` `易用性缺陷`
@@ -544,6 +564,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080
 ---
 
 ## BUG-011
+
+**Issue**：[IKYV3C](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3C)
 
 **标题**：`[P1][设备管理] 图片上传地址硬编码为外部服务器，本机部署后上传必然失败，列表图片全部「加载失败」`
 
@@ -605,6 +627,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / Chrome
 
 ## BUG-012
 
+**Issue**：[IKYV3G](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKYV3G)
+
 **标题**：`[P2][设备管理] 出厂日期用字符串存储且无格式校验，`2022-13-45` 可原样入库`
 
 **建议标签**：`P2` `功能缺陷`
@@ -658,6 +682,8 @@ Postman 提交 `2022-13-45` 返回 200 的截图 + `select publish_date` 结果�
 ---
 
 ## BUG-013
+
+**Issue**：[IKZJJ7](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJ7)
 
 **标题**：`[P2][设备分类] 删除含子分类的父节点不校验、不级联，子分类变成无法管理的孤儿数据`
 
@@ -713,6 +739,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / MySQL 8.0（库名 
 
 ## BUG-014
 
+**Issue**：[IL00PB](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IL00PB)
+
 **标题**：`[P3][借阅管理] 已归还的记录仍显示「已过期」「即将到期」红色标签`
 
 **建议标签**：`P3` `易用性缺陷`
@@ -764,6 +792,8 @@ id=31：status=已归还，return_date=2026-11-30
 ---
 
 ## BUG-015
+
+**Issue**：[IKZJJ8](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJ8)
 
 **标题**：`[P2][设备管理] 删除设备不校验未归还借阅，借阅记录悬空、库存凭空消失`
 
@@ -818,6 +848,8 @@ Windows 11 / 后端 localhost:9090 / MySQL 8.0（库名 lab）
 ---
 
 ## BUG-016
+
+**Issue**：[IL00PC](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IL00PC)
 
 **标题**：`[P3][搜索] 搜索框输入 % 或 _ 返回全部记录，LIKE 通配符未转义`
 
@@ -885,6 +917,8 @@ Windows 11 / 后端 localhost:9090 / MySQL 8.0（库名 lab）/ 设备表共 53 
 
 ## BUG-017
 
+**Issue**：[IKZJJ9](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJ9)
+
 **标题**：`[P2][登录] 登录接口响应体返回明文密码，前端整包存入 localStorage`
 
 **建议标签**：`P2` `安全缺陷`
@@ -939,6 +973,8 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080 / MySQL 8.0（库名 
 ---
 
 ## BUG-018
+
+**Issue**：[IL00PD](https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IL00PD)
 
 **标题**：`[P3][登录] 已登录仍可访问 /login 并重复登录，登出后 token 不失效`
 

@@ -20,9 +20,9 @@
 | BUG-017 | IKZJJ9 | [P2][登录] 登录接口响应体返回明文密码，前端整包存入 localStorage |
 | BUG-004 | IKZJJA | [P3][设备管理] 数量输入非数字时无任何错误提示，用户无法感知失败原因 |
 | BUG-010 | IKZJJB | [P3][设备管理] 标准码重复时提示「数据插入错误」，无法指导用户修正 |
-| BUG-014 | 待建 | [P3][借阅管理] 已归还的记录仍显示「已过期」「即将到期」红色标签 |
-| BUG-016 | 待建 | [P3][搜索] 搜索框输入 % 或 _ 返回全部记录，LIKE 通配符未转义 |
-| BUG-018 | 待建 | [P3][登录] 已登录仍可访问 /login 并重复登录，登出后 token 不失效 |
+| BUG-014 | IL00PB | [P3][借阅管理] 已归还的记录仍显示「已过期」「即将到期」红色标签 |
+| BUG-016 | IL00PC | [P3][搜索] 搜索框输入 % 或 _ 返回全部记录，LIKE 通配符未转义 |
+| BUG-018 | IL00PD | [P3][登录] 已登录仍可访问 /login 并重复登录，登出后 token 不失效 |
 
 ## 链接
 
@@ -41,3 +41,6 @@
 - BUG-017 IKZJJ9 https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJ9
 - BUG-004 IKZJJA https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJA
 - BUG-010 IKZJJB https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IKZJJB
+- BUG-014 IL00PB https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IL00PB
+- BUG-016 IL00PC https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IL00PC
+- BUG-018 IL00PD https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IL00PD
