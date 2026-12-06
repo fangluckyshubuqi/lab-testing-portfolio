@@ -2,15 +2,15 @@
   "info": {
     "_postman_id": "a1b2c3d4-0000-4000-8000-lab000000001",
     "name": "实验室管理系统-接口测试",
-    "description": "实验室管理系统核心接口测试集合（11 个请求）。\n\n使用步骤：\n1. 先导入环境文件「接口测试-环境.postman_environment.json」，选中该环境\n2. 启动后端（http://localhost:9090）\n3. 先跑「01-登录鉴权 / 登录成功」，会自动把 token 写入环境变量\n4. 再跑其他请求（自动带上 token）\n5. 可用 Collection Runner 一键跑全部并生成报告\n\n说明：本项目的 token 放在请求头 token 字段（不是 Authorization: Bearer）。",
+    "description": "实验室管理系统接口测试集合，共 27 个请求，与 docs/接口测试用例表-10要素.xlsx 一一对应（编号同名）。\n\n使用步骤：\n1. 导入环境文件「接口测试-环境.postman_environment.json」，右上角选中「实验室管理系统-测试环境」\n2. 后端已启动（http://localhost:9090）\n3. 必须先跑「API-LOGIN-001 登录成功」，它会把 token 写入环境变量 {{token}}\n4. 其余请求逐条 Send，或右键集合 → Run collection 批量跑\n5. 每条请求的 Test Results 会对比「预期结果」；断言失败的那条即为缺陷复现证据\n\n注意：\n- token 放在请求头 token 字段（不是 Authorization: Bearer）\n- API-EQUIP-005~008、API-CATEGORY-001 若校验缺失会真的写库，跑完请在设备/分类列表删掉测试数据\n- API-FILE-001/002 需要在 form-data 里手动选择本机文件（test.png）",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "01-登录鉴权",
+      "name": "01-登录鉴权（11 条）",
       "item": [
         {
-          "name": "登录成功（自动保存token）",
+          "name": "API-LOGIN-001 登录成功（自动保存token）",
           "event": [
             {
               "listen": "test",
@@ -40,22 +40,34 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json;charset=utf-8" }
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/user/login",
-              "host": ["{{base_url}}"],
-              "path": ["user", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
             }
           }
         },
         {
-          "name": "登录-密码错误",
+          "name": "API-LOGIN-002 登录-密码错误",
           "event": [
             {
               "listen": "test",
@@ -74,22 +86,34 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json;charset=utf-8" }
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrong123\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/user/login",
-              "host": ["{{base_url}}"],
-              "path": ["user", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
             }
           }
         },
         {
-          "name": "登录-用户名为空",
+          "name": "API-LOGIN-003 登录-用户名为空",
           "event": [
             {
               "listen": "test",
@@ -107,22 +131,388 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json;charset=utf-8" }
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"username\": \"\",\n  \"password\": \"admin\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/user/login",
-              "host": ["{{base_url}}"],
-              "path": ["user", "login"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
             }
           }
         },
         {
-          "name": "鉴权-无token访问受保护接口",
+          "name": "API-LOGIN-004 登录-用户不存在",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/user/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"no_such_user_xyz\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=600\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"600\");",
+                  "});",
+                  "pm.test(\"提示文案含用户名或者密码错误\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.include(\"用户名或者密码错误\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-LOGIN-005 登录-用户名带SQL注入",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/user/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin' OR '1'='1\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"未绕过登录（code=600 且无token）\", function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json.code).to.eql(\"600\");",
+                  "    pm.expect(json.data).to.be.null;",
+                  "});",
+                  "pm.test(\"未泄露数据库异常信息\", function () {",
+                  "    pm.expect(pm.response.text()).to.not.match(/SQLException|syntax|BadSqlGrammar/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-LOGIN-006 邮箱登录-发送验证码（该接口无需token）",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/user/email/3102528743@qq.com/1",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "email",
+                "3102528743@qq.com",
+                "1"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"验证码发送成功\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"200\");",
+                  "});",
+                  "// 关联 BUG-006：若返回 500 或长时间无响应，即为邮箱发送配置缺陷"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-LOGIN-007 登录-请求体为空",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/user/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=400\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"400\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-LOGIN-008 登录-缺少username字段",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/user/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=400\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"400\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-LOGIN-009 登录-多余字段应被忽略",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/user/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin\",\n  \"abc\": \"123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=200\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"200\");",
+                  "});",
+                  "pm.test(\"多余字段不影响登录，仍返回token\", function () {",
+                  "    var data = pm.response.json().data;",
+                  "    pm.expect(data.token).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-LOGIN-010 登录-参数名拼写错误",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/user/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uesrname\": \"admin\",\n  \"password\": \"admin\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=400\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"400\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-AUTH-001 无token访问受保护接口",
           "event": [
             {
               "listen": "test",
@@ -142,11 +532,22 @@
             "header": [],
             "url": {
               "raw": "{{base_url}}/book/page?pageNum=1&pageSize=10",
-              "host": ["{{base_url}}"],
-              "path": ["book", "page"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "book",
+                "page"
+              ],
               "query": [
-                { "key": "pageNum", "value": "1" },
-                { "key": "pageSize", "value": "10" }
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
               ]
             }
           }
@@ -154,10 +555,10 @@
       ]
     },
     {
-      "name": "02-设备管理",
+      "name": "02-设备管理（12 条）",
       "item": [
         {
-          "name": "设备分页查询",
+          "name": "API-EQUIP-001 设备分页查询",
           "event": [
             {
               "listen": "test",
@@ -178,20 +579,36 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "token", "value": "{{token}}" }],
+            "header": [
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/book/page?pageNum=1&pageSize=5",
-              "host": ["{{base_url}}"],
-              "path": ["book", "page"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "book",
+                "page"
+              ],
               "query": [
-                { "key": "pageNum", "value": "1" },
-                { "key": "pageSize", "value": "5" }
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "5"
+                }
               ]
             }
           }
         },
         {
-          "name": "设备列表查询",
+          "name": "API-EQUIP-002 设备列表查询",
           "event": [
             {
               "listen": "test",
@@ -209,16 +626,26 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "token", "value": "{{token}}" }],
+            "header": [
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/book/list",
-              "host": ["{{base_url}}"],
-              "path": ["book", "list"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "book",
+                "list"
+              ]
             }
           }
         },
         {
-          "name": "设备分页-按标准码过滤",
+          "name": "API-EQUIP-003 设备分页-按标准码过滤",
           "event": [
             {
               "listen": "test",
@@ -238,26 +665,507 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "token", "value": "{{token}}" }],
+            "header": [
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/book/page?bookNo=TS30&pageNum=1&pageSize=10",
-              "host": ["{{base_url}}"],
-              "path": ["book", "page"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "book",
+                "page"
+              ],
               "query": [
-                { "key": "bookNo", "value": "TS30" },
-                { "key": "pageNum", "value": "1" },
-                { "key": "pageSize", "value": "10" }
+                {
+                  "key": "bookNo",
+                  "value": "TS30"
+                },
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
               ]
             }
           }
+        },
+        {
+          "name": "API-EQUIP-004 设备分页-按不存在的标准码过滤",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/book/page",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "book",
+                "page"
+              ],
+              "query": [
+                {
+                  "key": "bookNo",
+                  "value": "NONE-XYZ"
+                },
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=200\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"200\");",
+                  "});",
+                  "pm.test(\"未命中时返回空列表且total=0\", function () {",
+                  "    var data = pm.response.json().data;",
+                  "    pm.expect(data.list).to.be.an(\"array\").that.is.empty;",
+                  "    pm.expect(data.total).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-EQUIP-005 设备添加-数量为0（预期拦截，关联BUG-001）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/book/save",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "book",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"边界测试设备-E005\",\n  \"bookNo\": \"API-E005-001\",\n  \"category\": \"测试分类\",\n  \"categories\": [\n    \"测试分类\"\n  ],\n  \"score\": 1,\n  \"nums\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=400\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"400\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-EQUIP-006 设备添加-可用数量大于总数量（关联BUG-002）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/book/save",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "book",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"边界测试设备-E006\",\n  \"bookNo\": \"API-E006-001\",\n  \"category\": \"测试分类\",\n  \"categories\": [\n    \"测试分类\"\n  ],\n  \"score\": 9,\n  \"nums\": 5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=400\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"400\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-EQUIP-007 设备添加-数量为小数1.5（关联BUG-007）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/book/save",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "book",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"边界测试设备-E007\",\n  \"bookNo\": \"API-E007-001\",\n  \"category\": \"测试分类\",\n  \"categories\": [\n    \"测试分类\"\n  ],\n  \"score\": 1,\n  \"nums\": 1.5\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=400\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"400\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-EQUIP-008 设备添加-缺少必填字段bookNo（关联BUG-008）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/book/save",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "book",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"边界测试设备-E008\",\n  \"category\": \"测试分类\",\n  \"categories\": [\n    \"测试分类\"\n  ],\n  \"score\": 1,\n  \"nums\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=400\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"400\");",
+                  "});",
+                  "pm.test(\"不返回HTTP 500\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-FILE-001 文件上传-未登录直接上传（关联BUG-003）",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/file/upload",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "file",
+                "upload"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "点「选择文件」选真实文件"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"未登录被拦截（code=401）\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"401\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-FILE-002 文件上传-非图片改名.png（关联BUG-003）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/file/upload",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "file",
+                "upload"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": [],
+                  "description": "点「选择文件」选真实文件"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"非真实图片应被拒绝（返回200即缺陷）\", function () {",
+                  "    pm.expect(pm.response.json().code).to.not.eql(\"200\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-CATEGORY-001 设备分类-名称重复（关联BUG-009）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/category/save",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "category",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"全站仪\",\n  \"remark\": \"重复名称校验\",\n  \"pid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=600\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"600\");",
+                  "});",
+                  "pm.test(\"提示文案含分类名称已存在\", function () {",
+                  "    pm.expect(pm.response.json().msg).to.include(\"分类名称已存在\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "API-CATEGORY-002 设备分类-名称超长501字符（关联BUG-009）",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/category/save",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "category",
+                "save"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\n  \"remark\": \"边界测试\",\n  \"pid\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP状态码200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"业务code=400\", function () {",
+                  "    pm.expect(pm.response.json().code).to.eql(\"400\");",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "03-借还管理",
+      "name": "03-借还管理（3 条）",
       "item": [
         {
-          "name": "借阅保存",
+          "name": "API-BORROW-001 借阅保存",
           "event": [
             {
               "listen": "test",
@@ -276,23 +1184,38 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json;charset=utf-8" },
-              { "key": "token", "value": "{{token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"bookName\": \"全站仪TS30\",\n  \"bookNo\": \"TS30-001\",\n  \"userName\": \"Postman测试用户\",\n  \"userPhone\": \"13900000001\",\n  \"score\": 1,\n  \"days\": 7\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/borrow/save",
-              "host": ["{{base_url}}"],
-              "path": ["borrow", "save"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "borrow",
+                "save"
+              ]
             }
           }
         },
         {
-          "name": "借阅记录分页查询",
+          "name": "API-BORROW-002 借阅记录分页查询",
           "event": [
             {
               "listen": "test",
@@ -309,21 +1232,40 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "token", "value": "{{token}}" }],
+            "header": [
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/borrow/page?bookNo=TS30-001&pageNum=1&pageSize=10",
-              "host": ["{{base_url}}"],
-              "path": ["borrow", "page"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "borrow",
+                "page"
+              ],
               "query": [
-                { "key": "bookNo", "value": "TS30-001" },
-                { "key": "pageNum", "value": "1" },
-                { "key": "pageSize", "value": "10" }
+                {
+                  "key": "bookNo",
+                  "value": "TS30-001"
+                },
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
               ]
             }
           }
         },
         {
-          "name": "归还保存",
+          "name": "API-BORROW-003 归还保存",
           "event": [
             {
               "listen": "test",
@@ -340,28 +1282,43 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json;charset=utf-8" },
-              { "key": "token", "value": "{{token}}" }
+              {
+                "key": "Content-Type",
+                "value": "application/json;charset=utf-8"
+              },
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
             ],
             "body": {
               "mode": "raw",
               "raw": "{\n  \"bookName\": \"全站仪TS30\",\n  \"bookNo\": \"TS30-001\",\n  \"userName\": \"Postman测试用户\",\n  \"userPhone\": \"13900000001\",\n  \"score\": 1,\n  \"days\": 7,\n  \"returnDate\": \"2026-11-30\",\n  \"realDate\": \"2026-11-23\",\n  \"status\": \"已归还\"\n}",
-              "options": { "raw": { "language": "json" } }
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{base_url}}/borrow/saveRetur",
-              "host": ["{{base_url}}"],
-              "path": ["borrow", "saveRetur"]
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "borrow",
+                "saveRetur"
+              ]
             }
           }
         }
       ]
     },
     {
-      "name": "04-用户管理",
+      "name": "04-用户管理（1 条）",
       "item": [
         {
-          "name": "用户分页查询",
+          "name": "API-USER-001 用户分页查询",
           "event": [
             {
               "listen": "test",
@@ -379,14 +1336,30 @@
           ],
           "request": {
             "method": "GET",
-            "header": [{ "key": "token", "value": "{{token}}" }],
+            "header": [
+              {
+                "key": "token",
+                "value": "{{token}}"
+              }
+            ],
             "url": {
               "raw": "{{base_url}}/user/page?pageNum=1&pageSize=10",
-              "host": ["{{base_url}}"],
-              "path": ["user", "page"],
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "user",
+                "page"
+              ],
               "query": [
-                { "key": "pageNum", "value": "1" },
-                { "key": "pageSize", "value": "10" }
+                {
+                  "key": "pageNum",
+                  "value": "1"
+                },
+                {
+                  "key": "pageSize",
+                  "value": "10"
+                }
               ]
             }
           }
@@ -395,7 +1368,13 @@
     }
   ],
   "variable": [
-    { "key": "base_url", "value": "http://localhost:9090" },
-    { "key": "token", "value": "" }
+    {
+      "key": "base_url",
+      "value": "http://localhost:9090"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
   ]
 }
