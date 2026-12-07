@@ -18,7 +18,7 @@
 | BUG-013 | IKZJJ7 | [P2][设备分类] 删除含子分类的父节点不校验、不级联，子分类变成无法管理的孤儿数据 |
 | BUG-015 | IKZJJ8 | [P2][设备管理] 删除设备不校验未归还借阅，借阅记录悬空、库存凭空消失 |
 | BUG-017 | IKZJJ9 | [P2][登录] 登录接口响应体返回明文密码，前端整包存入 localStorage |
-| BUG-019 | 待创建 | [P2][借阅管理] 归还接口不传借阅记录 id 时静默返回成功，借阅状态永远停留在「已借出」 |
+| BUG-019 | IL0ZDR | [P2][借阅管理] 归还接口不传借阅记录 id 时静默返回成功，借阅状态永远停留在「已借出」 |
 | BUG-004 | IKZJJA | [P3][设备管理] 数量输入非数字时无任何错误提示，用户无法感知失败原因 |
 | BUG-010 | IKZJJB | [P3][设备管理] 标准码重复时提示「数据插入错误」，无法指导用户修正 |
 | BUG-014 | IL00PB | [P3][借阅管理] 已归还的记录仍显示「已过期」「即将到期」红色标签 |
@@ -45,3 +45,4 @@
 - BUG-014 IL00PB https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IL00PB
 - BUG-016 IL00PC https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IL00PC
 - BUG-018 IL00PD https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IL00PD
+- BUG-019 IL0ZDR https://gitee.com/fang-zihan-luckey/lab-testing-portfolio/issues/IL0ZDR
