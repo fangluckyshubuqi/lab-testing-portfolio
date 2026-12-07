@@ -15,7 +15,8 @@ performance/reports/
 
 # ---------- 驱动与工具（体积大，按 README 自行下载）----------
 web_ui/drivers/
-tools/
+tools/*
+!tools/gitee_bulk_issue.py
 *.zip
 
 # ---------- 日志 ----------
