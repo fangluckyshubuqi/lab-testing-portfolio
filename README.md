@@ -61,8 +61,8 @@ SoftwareTesting-Portfolio/
 │   ├── 接口测试-Postman集合.json / 环境.json / 使用说明.md
 │   ├── 接口测试用例表-10要素.xlsx                      # 27 条（14 主干 + 13 边界/参数）
 │   ├── archive/                                        # 过程稿（早期版本，含已废弃用例表）
-│   ├── 缺陷清单.xlsx                                     # 18 条缺陷
-│   ├── 缺陷Issue正文.md                                  # 18 条缺陷的 Gitee Issue 录入正文
+│   ├── 缺陷清单.xlsx                                     # 19 条缺陷
+│   ├── 缺陷Issue正文.md                                  # 19 条缺陷的 Gitee Issue 录入正文
 │   ├── Issue编号对照.md                                  # 缺陷编号与 Gitee Issue 对应关系
 │   ├── 缺陷修复记录-BUG-010.md                           # 单条缺陷的修复与回归记录
 │   ├── 性能测试报告.md                                   # 性能压测结果与瓶颈分析
@@ -178,6 +178,6 @@ $env:HEADLESS="1"; .venv\Scripts\python.exe -m pytest -q
 ## 十、后续可扩展
 
 - 独立压测机复测：本机存在间歇性外部干扰，长连接超过约 25 并发出现未定位的断崖（见性能报告 5.6）
-- 缺陷生命周期落地：18 条缺陷正文已备好（`docs/缺陷Issue正文.md`），待提交到 Gitee Issue 走 Open → 待修复 → 待回归 → Closed
+- 缺陷生命周期落地：19 条缺陷正文已备好（`docs/缺陷Issue正文.md`），18 条已建 Gitee Issue，BUG-019 待创建，走 Open → 待修复 → 待回归 → Closed
 - 视觉回归：截图像素对比
 - CI 集成：GitHub Actions（需先解决云端环境依赖，成本较高，暂不实施）

@@ -1,6 +1,6 @@
 # 缺陷 Issue 正文（用于 Gitee 缺陷跟踪）
 
-> 用途：把 `缺陷清单.xlsx` 中的 18 条缺陷录入 Gitee Issue，形成可追溯的缺陷生命周期。
+> 用途：把 `缺陷清单.xlsx` 中的 19 条缺陷录入 Gitee Issue，形成可追溯的缺陷生命周期。
 > 使用方法：在仓库 → Issues → 新建 Issue，标题与正文分别复制下方内容，标签按「建议标签」勾选。
 >
 > 统一环境（每条 Issue 正文中已包含，无需重复说明）：
@@ -1034,9 +1034,71 @@ Windows 11 / 后端 localhost:9090 / 前端 localhost:8080
 
 ---
 
+## BUG-019
+
+**Issue**：待创建
+
+**标题**：`[P2][借阅管理] 归还接口不传借阅记录 id 时静默返回成功，借阅状态永远停留在「已借出」`
+
+**建议标签**：`P2` `功能缺陷`
+
+**正文**：
+
+```markdown
+### 环境
+Windows 11 / 后端 localhost:9090 / MySQL 8.0（库名 lab）
+
+### 前置条件
+1. 已取得管理员有效 token
+2. 已通过 `POST /borrow/save` 借出一台设备，borrow 表存在 `status=已借出` 的记录
+
+### 复现步骤
+1. `POST /borrow/save`，body 传 `bookNo=FLOW-381204`、`userName=流程用户1204`、`userPhone=13800000002`、`score=1`、`days=7`
+2. `GET /borrow/page?bookNo=FLOW-381204&pageNum=1&pageSize=10`，取得该借阅记录 `id`（本次为 38）
+3. `POST /borrow/saveRetur`，body 传 bookName、bookNo、userName、userPhone、score、days、returnDate、realDate、status，**不传 id**
+4. 观察响应体
+5. `GET /borrow/page?bookNo=FLOW-381204` 查看该记录 status
+6. `GET /borrow/pageRetur` 查看归还表有无新增
+
+### 测试数据
+标准码=FLOW-381204；借阅记录 id=38（归还请求中未传）；用户名=流程用户1204；实际归还日期=2026-12-07
+
+### 预期结果
+缺少 id 时应返回 400 并提示「借阅记录 id 不能为空」，拒绝本次归还，不写入任何记录
+
+### 实际结果
+1. 接口返回 `{"code":"200","msg":"","data":null}`
+2. borrow 表该记录 `status` 仍为「已借出」
+3. retur 表已新增一条记录，`real_date=2026-12-07`
+4. 同一笔归还在两张表里状态矛盾，接口未给出任何错误提示
+
+### 影响
+1. 调用方（自动化脚本、第三方对接）漏传 id 时会得到「成功」的错误反馈，该借阅记录永久停留在「已借出」，无法通过归还流程关闭
+2. 借阅列表与归还列表数据不一致，按 borrow 表统计「在借数量」会偏高
+3. 属于「假成功」：错误被吞掉，只在核对数据时才暴露，排查成本高
+
+### 根因分析
+1. `BorrowService.saveRetur`（第 127 行）调用 `borrowMapper.updateStatus("已归还", obj.getId())`，未判空 `id`
+2. `Borrow.xml:54-56` 为 `update borrow set status = #{status} where id = #{id}`，`id` 为 null 时影响 0 行，Java 侧未校验影响行数
+3. `BorrowController.saveRetur` 无 `@Valid`，`Retur` 实体无 `@NotNull`
+4. `BorrowList.vue:131` 为 `post("/borrow/saveRetur", row)`，传整行含 id，故界面不复现，只有接口直接调用才触发
+
+### 修复建议
+1. `Retur.id` 加 `@NotNull(message = "借阅记录 id 不能为空")`，Controller 参数加 `@Valid`
+2. Service 层判断 `updateStatus` 的影响行数，为 0 时抛 `ServiceException("借阅记录不存在或已归还")`
+3. 或改为按 `bookNo + status=已借出` 定位记录并先查后改，不依赖调用方传 id
+
+### 附件
+- 不带 id 调用 `/borrow/saveRetur` 的响应体（code=200）
+- 调用前后 `/borrow/page` 与 `/borrow/pageRetur` 的状态对照
+- 说明：无界面截图，从 UI 操作无法复现（前端始终传 id）
+```
+
+---
+
 ## 录入后的检查清单
 
-- [ ] 18 条 Issue 全部创建，标题带 `[P1]`/`[P2]`/`[P3]` 前缀，标签已打
+- [ ] 19 条 Issue 全部创建，标题带 `[P1]`/`[P2]`/`[P3]` 前缀，标签已打（BUG-019 待创建）
 - [ ] BUG-005、BUG-006 在 `缺陷清单.xlsx`「备注」列补上 Issue 链接
 - [ ] README「测试工作内容」一节增加一句：缺陷已迁入 Gitee Issue 跟踪，可查看生命周期状态
 - [ ] 抽查 2~3 条 Issue，确认链接可访问、正文与缺陷清单一致
