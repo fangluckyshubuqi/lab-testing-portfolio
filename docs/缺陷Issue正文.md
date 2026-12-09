@@ -1099,6 +1099,6 @@ Windows 11 / 后端 localhost:9090 / MySQL 8.0（库名 lab）
 ## 录入后的检查清单
 
 - [x] 19 条 Issue 全部创建，标题带 `[P1]`/`[P2]`/`[P3]` 前缀，标签已打
-- [ ] BUG-005、BUG-006 在 `缺陷清单.xlsx`「备注」列补上 Issue 链接
-- [ ] README「测试工作内容」一节增加一句：缺陷已迁入 Gitee Issue 跟踪，可查看生命周期状态
-- [ ] 抽查 2~3 条 Issue，确认链接可访问、正文与缺陷清单一致
+- [x] BUG-005（IKYRZB）、BUG-006（IKYRZC）等 19 条的 Issue 编号已回填至 `缺陷清单.xlsx`「Issue 编号」列，全量对照见 `Issue编号对照.md`
+- [x] README「后续可扩展」已说明 19 条缺陷全部建成 Gitee Issue，走 Open → 待修复 → 待回归 → Closed
+- [ ] 抽查 2~3 条 Issue，确认链接可访问、正文与缺陷清单一致（待办）
